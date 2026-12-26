@@ -1,0 +1,41 @@
+// Idle Hands - nobody knows your PigeonPay number until you give it to them. Each site that pays you, or takes your money, gets it from you once.
+const PAYTO = {
+  coin: { n: 'CoinMule', h: CM, t: 'The mule pays sellers by PigeonPay. Where should he send it?' }, shelf: { n: 'The Shelf', h: SHELF, t: 'Your customers pay us and we pay you, every night. Where should it go?' }, swap: { n: 'ShardSwap', h: SWAP, t: 'We pay by PigeonPay, the same day. What\'s your number?' },
+  crk: { n: 'Corkboard', h: 'www.corkboard.net', bank: 1, t: 'People pay you through us. Type your PigeonPay number, or your First Plains account number.' }, attic: { n: 'AcctAttic', h: 'www.acctattic.com', t: 'We pay by PigeonPay. What\'s your number?' }, shop: { n: 'Your own site', h: '', t: 'Nobody can pay this shop yet. Type the PigeonPay number the money should go to.' },
+};
+const linked = k => ppOk() ? !!(G.ppk || {})[k] : !!(G.ppk || {})[k] && G.ppk[k] === 'bank', ppJoin = (k, how) => { (G.ppk || (G.ppk = {}))[k] = how || 1; }, ppClip = () => /^PP-\d{4}-\d{4}$/.test(ui.clip || '');
+const paySite = why => { const w = String(why); return /^CoinMule/.test(w) ? 'coin' : /^The Shelf/.test(w) ? 'shelf' : /^ShardSwap/.test(w) ? 'swap' : /^Odd job/.test(w) ? 'crk' : /^AcctAttic/.test(w) ? 'attic' : G.shp && w.startsWith(shU()) ? 'shop' : ''; };
+function linkCard(k) {
+  const L = PAYTO[k], due = (G.due || {})[k] || 0; if (linked(k)) return ''; if (!ppOk() && !(L.bank && G.bank)) return L.bank ? `<div class="card lkc"><b>How do we pay you?</b><p>We need a ${lnk('First Plains', FP)} account number or a ${lnk('PigeonPay', PP)} number. You haven't turned either of them on yet.</p>${due ? `<p>We're keeping <b>${usd(due)}</b> for you.</p>` : ''}</div>` : noPP(L.t);
+  return `<div class="card lkc"><b>Where does your money go?</b><p>${L.t}</p>${due ? `<p>We're keeping <b>${usd(due)}</b> for you until then.</p>` : ''}<p>${field('lk_' + k, { max: 16, size: 18, enter: 'lk' + k, label: 'Your number' })} ${ppClip() && ppOk() ? btn('Paste', 'pppaste', 'lk_' + k) : ''} ${btn('Link it', 'ppgive', k, { cls: 'pri' })}</p>${ui.lkErr && ui.lkFor === k ? `<p class="bad"><b>${esc(ui.lkErr)}</b></p>` : ''}<p class="sm">${ppOk() ? `Your number is on ${lnk('your PigeonPay page', PP)}.` : `Your account number is on ${lnk('First Plains', FP)}.`}</p></div>`;
+}
+const ppSites = () => { const L = Object.keys(G.ppk || {}).map(k => [k, k === 'shop' ? (G.shp ? shU() : '') : PAYTO[k] ? PAYTO[k].n : SHOPS[k] ? SHOPS[k].n : '']).filter(q => q[1]); return `<div class="ppn"><span>Your PigeonPay number</span><code>${ppNo()}</code>${btn('Copy', 'ppcopy')}</div><h3>Sites that know your number</h3>${L.length ? `<table>${L.map(([k, n]) => `<tr><td><b>${esc(n)}</b></td><td>${PAYTO[k] ? 'pays you' + (SHOPS[k] ? ', and you can pay them' : '') : 'you pay them'}</td><td class="r">${btn('Forget me', 'ppdrop', k)}</td></tr>`).join('')}</table>` : '<p>None yet. When a site wants to pay you, or wants paying, type your number in there.</p>'}`; };
+const ppGive0 = payIn;
+payIn = (n, why) => {
+  const k = paySite(why); if (!k || (linked(k) && G.ppk[k] !== 'bank')) return ppGive0(n, why); if (linked(k)) return money(n, why);
+  const D = G.due || (G.due = {}), was = D[k]; D[k] = Math.round(((was || 0) + n) * 100) / 100; if (!was) mail(k === 'shop' ? 'PigeonPay' : PAYTO[k].n, 'We have money for you', `We tried to pay you ${usd(n)}, and then we noticed that we don't know where to send it.\n\nType your PigeonPay number in on ${k === 'shop' ? 'your shop\'s office page' : 'our site'} and it's yours. We'll keep it until then.`, ['Tell them', k === 'shop' ? shU() + '/office' : k === 'shelf' ? SHELF + '/sell' : PAYTO[k].h]);
+};
+Object.assign(A, {
+  ppcopy: () => { ui.clip = ppNo(); if (navigator.clipboard) navigator.clipboard.writeText(ui.clip).catch(() => {}); toast('Number copied', 'Paste it on a site that wants to pay you, or be paid.'); }, pppaste: k => { ui.draft[k] = ui.clip; },
+  ppgive: k => { const L = PAYTO[k], v = digits(ui.draft['lk_' + k] || ''), pig = ppOk() && v === digits(ppNo()), bank = L.bank && G.bank && v === digits(G.bankNo); ui.lkFor = k; ui.lkErr = !v ? 'Type your number first.' : pig || bank ? '' : L.bank ? 'Neither of them knows that number.' : 'PigeonPay doesn\'t know that number.'; if (ui.lkErr) return beep(220, .12);
+    ppJoin(k, pig ? 1 : 'bank'); delete ui.draft['lk_' + k]; const d = (G.due || {})[k]; if (d) { delete G.due[k]; payIn(d, `${k === 'shop' ? shU() : k === 'crk' ? 'Odd jobs' : L.n}: what they were keeping for you`); } snd('chime'); toast(k === 'shop' ? shU() : L.n, `Linked. ${pig ? 'Your money goes to PigeonPay' : 'Your money goes to First Plains'} from now on.`, 'good'); emit('pplinked', { k }); },
+  ppdrop: k => { if (G.ppk) delete G.ppk[k]; if (k === 'ev') G.accs.forEach(a => { a.auto = false; }); if (k === 'bur' && G.net) G.net.lines.forEach(l => { l.auto = 0; }); },
+});
+for (const k of Object.keys(PAYTO)) A['lk' + k] = () => A.ppgive(k);
+listeners.push(t => { if (t === 'ppok') jot(`pigeonpay number: ${ppNo()}\n`); });
+// Selling to ShardSwap starts with telling them who you are, too.
+for (const k of ['shorder', 'drorder', 'sforder']) { const a0 = A[k]; if (a0) A[k] = x => linked('swap') ? a0(x) : toast('ShardSwap', 'Type in your PigeonPay number first.', 'bad'); }
+{ const P = PAGES[SWAP], b0 = P.b; P.b = () => linkCard('swap') + b0(); } { const P = PAGES['www.acctattic.com'], b0 = P.b; P.b = () => ((G.due || {}).attic ? linkCard('attic') : '') + b0(); }
+{ const j0 = jAlso; jAlso = () => { const L = j0(), D = Object.keys(G.due || {}).filter(k => G.due[k] > 0); if (G.shp && shUp() && !linked('shop')) L.unshift(`Nobody can pay my shop until I type my PigeonPay number in at ${shU()}/office.`); if (D.length && !linked(D[0])) L.unshift(`${D[0] === 'shop' ? 'My shop' : PAYTO[D[0]].n} is keeping ${usd(G.due[D[0]])} for me. They need my PigeonPay number.`); return L.slice(0, 5); }; }
+// Somebody who has been dealing with these sites for weeks has already told them.
+{ const l0 = loadGame; loadGame = o => { l0(o); if (!G || G.ppk) return; G.ppk = {}; if (!ppOk()) return; const T = [...(G.pp.tx || []), ...(G.ledger || [])].map(x => String(x.why)).join('\n'), Y = { ev: /Everdusk subscription|game key/i, barn: /PartsBarn/, bur: /BurrowNet/, shelf: /The Shelf/, box: /Boxcar/, coin: /CoinMule/, lot: /Corner Lot/, reef: /Reefhost/, crk: /Odd job/, swap: /ShardSwap/ }; for (const k in Y) if (Y[k].test(T)) G.ppk[k] = 1; if ((G.co || {}).sales) G.ppk.coin = 1; if ((G.shelf || {}).on) G.ppk.shelf = 1; if (G.flags.jobs) G.ppk.crk = 1; if (G.shp) { G.ppk.shop = 1; G.ppk[G.shp.host] = 1; } if (((G.dr || {}).usd || 0) + ((G.sf || {}).usd || 0) > 0) G.ppk.swap = 1; if (G.accs.some(a => a.auto) || G.flags.siteKey) G.ppk.ev = 1; if (G.net && G.net.lines && G.net.lines.length) G.ppk.bur = 1; }; }
+
+// ---------- putting your bot on The Shelf ----------
+const shpBad = c => c < 1 ? 'It needs a price, in whole dollars.' : c > 60 ? 'Nobody pays more than $60 a month. We checked.' : '';
+C.shf = k => { ui.shf = k; ui.shlErr = ''; };
+Object.assign(A, {
+  shput: k => { const p = prOf(k), d = ui.draft, c = Math.round(+String(d.shl_p ?? 5).replace(/[^\d.]/g, '') || 0); ui.shlErr = !p || !p.b ? 'Pick a file first.' : shpBad(c) || (!linked('shelf') ? 'Tell us your PigeonPay number first.' : ''); if (ui.shlErr) return beep(220, .12); if (!shelfUp(p, c, String(d.shl_d || '').trim().slice(0, 70))) return; delete d.shl_d; delete d.shl_p; ui.shf = ''; snd('chime'); toast('The Shelf', `${p.sh.nm} ${p.sh.v} is on the shelf for $${c} a month. The first customers usually turn up overnight.`, 'good', `go|${SHELF}/bot/p${p.id}`); },
+  shupd: k => { const p = prOf(k); if (shelfNew(p)) { snd('chime'); toast('The Shelf', `Your customers are getting ${p.sh.nm} ${p.sh.v}.`, 'good'); } },
+  shsave: k => { const p = prOf(k), d = ui.draft; if (!p || !p.sh) return; const c = Math.round(+String(d['she_p' + p.id] ?? p.sh.p).replace(/[^\d.]/g, '') || 0); ui.shlErr = shpBad(c); if (ui.shlErr) return beep(220, .12); p.sh.p = c; p.sh.ds = String(d['she_d' + p.id] ?? p.sh.ds).trim().slice(0, 70); delete d['she_p' + p.id]; delete d['she_d' + p.id]; snd('chime'); toast('The Shelf', 'Saved.', 'good'); },
+  shtake: k => { const p = prOf(k); if (p && p.sh) { shelfDown(p); go(SHELF + '/sell'); } },
+});

@@ -1,0 +1,54 @@
+// Idle Hands - the hard drive: how much is on it, what to do when it's full, a bigger one, and taking off anything you don't want.
+
+// ---------- the drives ----------
+Object.assign(PARTS, {
+  h0: { n: '6.4 GB hard drive', k: 'hdd', gb: 6.4, watt: 8, usd: 8, d: 'The one the family PC came with. It clicks when it thinks.' }, h1: { n: '20 GB hard drive', k: 'hdd', gb: 20, watt: 8, usd: 34, d: 'Three times the room. Quieter, too.' },
+  h2: { n: '40 GB hard drive', k: 'hdd', gb: 40, watt: 9, usd: 58, d: 'More than anybody needs, the box says.' }, h3: { n: '80 GB hard drive', k: 'hdd', gb: 80, watt: 10, usd: 89, d: 'Every game you own, and room to forget some.' }, h4: { n: '200 GB hard drive', k: 'hdd', gb: 200, watt: 12, usd: 168, d: 'You could keep the whole of LowTide on it.' },
+});
+KINDN.hdd = 'Hard drives'; SLOTW.hdd = 'Hard drive'; WBS1.hdd = [52, 36];
+// GB on the disk once it's installed. Setup files are the size they were to download, and stay until you delete them.
+const DSK = { everdusk: 1.4, rally: .34, mire: .42, shard: .68, sfree: .74, drift: .61, tinker: .11, guard: .05, tide: .008, walker: .001, walker13: .001, smiley: .06, dlpal: .02, tidy: .006, deskcat: .012, bell: .004, lclock: .004 };
+const MEADOW = 1.6, OLDF = .5, gbs = x => x < .001 ? '1 MB' : x < 1 ? `${Math.max(1, Math.round(x * 1000))} MB` : `${x.toFixed(1)} GB`, dskOf = id => (DSK[id] ?? Math.max(.001, sizeOf(id) * 3 / 1000)) + (id === 'everdusk' ? Math.min(12, G.patch || 0) * .06 : 0), dlOf = k => (FILES[k] ? FILES[k].mb : 0) / 1000;
+const dlHere = () => [...new Set([...Object.keys(G.files || {}), ...Object.keys(REMAKE())])].filter(k => FILES[k]);
+const dskParts = () => [['Meadow 2004', MEADOW + Object.keys(WINP).reduce((s, k) => s + (unin(k) ? 0 : WINP[k][2] / 1000), 0)], ['The family\'s old files', OLDF], ['Programs', progList().filter(p => !p.os).reduce((s, p) => s + p.mb / 1000, 0)], ['My Downloads', dlHere().reduce((s, k) => s + dlOf(k), 0)], ['Music', Object.keys(G.mp3 || {}).filter(k => FILES[k]).reduce((q, k) => q + dlOf(k), 0)], ['Recycle Bin', (G.trash || []).reduce((s, t) => s + (t.k.startsWith('f:') ? dlOf(t.k.slice(2)) : 0), 0)], ['Temporary files', G.tmpf || 0]];
+const dskUsed = () => dskParts().reduce((s, q) => s + q[1], 0), HDK = ['h0', 'h1', 'h2', 'h3', 'h4'];
+// Only the first PC has drives. The others start over the network. An old save gets the smallest drive that leaves it some room.
+const hdds = () => { const p = G.pcs && G.pcs[0]; if (!p) return ['h0']; if (!p.hdd) p.hdd = [HDK.find(k => PARTS[k].gb > dskUsed() + .8) || 'h4', '']; return p.hdd.filter(Boolean); };
+const dskCap = () => hdds().reduce((s, k) => s + PARTS[k].gb, 0), dskFree = () => Math.max(0, dskCap() - dskUsed());
+{ const n0 = newGame; newGame = (...q) => { const r = n0(...q); hdds(); return r; }; const l0 = loadGame; loadGame = o => { const r = l0(o); hdds(); return r; }; }
+// A smaller drive only goes in if everything still fits on what's left.
+const hddShort = (gone, id) => { const left = dskCap() - (gone ? PARTS[gone].gb : 0) + (id ? PARTS[id].gb : 0); return left < dskUsed() + .1 ? `There's ${gbs(dskUsed())} on this computer, and that would leave room for ${gbs(left)}. Fit a bigger one first, or delete some things.` : ''; };
+{ const f0 = fitPart; fitPart = (i, s, id) => { const k = slotKind(s); if (k !== 'hdd' || !PARTS[id] || PARTS[id].k !== 'hdd') return f0(i, s, id); const e = hddShort(slotGet(G.pcs[i], s), id); return e || f0(i, s, id); }; const t0 = wbTake; wbTake = s => { const id = slotGet(G.pcs[WB.i], s), e = slotKind(s) === 'hdd' && id ? hddShort(id) : ''; if (!e) return t0(s); WB.hand = null; wbTell(e); wbDraw(); }; }
+{ const b0 = barnShop; barnShop = () => { hdds(); return b0(); }; }
+
+// ---------- when it's full ----------
+let dskAsk = null;
+function dskFull(n, need) {
+  dskAsk = { n, need }; closeWin('dskfull'); beep(300, .15, 'square', .05);
+  openWin('dskfull', { fixed: 1, ic: 'err', w: 420, h: 210, title: () => 'Not enough disk space', render: () => { const f = dskFree(), ok = f >= dskAsk.need; return `<div class="row" style="flex-wrap:nowrap">${icon(ok ? 'info' : 'err', 32)}<div><p>${ok ? `<b>There's room now.</b> You can try ${esc(dskAsk.n)} again.` : `<b>There isn't enough room on drive C: for ${esc(dskAsk.n)}.</b>`}</p><p>It needs ${gbs(dskAsk.need)}. ${gbs(f)} is free.</p>${ok ? '' : '<p class="sm">Delete something you don\'t need, take a program off, or fit a bigger hard drive.</p>'}</div></div><p class="row" style="justify-content:flex-end">${ok ? '' : btn('Disk Cleanup', 'app', 'cleanup', { cls: 'pri' }) + btn('Remove programs', 'app', 'addrem')}${btn(ok ? 'OK' : 'Cancel', 'wx', 'dskfull')}</p>`; } });
+}
+{ const d0 = A.dl; A.dl = id => { const f = FILES[id], wait = G.dl.reduce((s, d) => s + dlOf(d.id), 0); if (f && !G.files[id] && !REMAKE()[id] && !G.dl.some(d => d.id === id) && dskFree() - wait < dlOf(id)) return dskFull(f.f, dlOf(id)); return d0(id); }; }
+{ const n0 = A.snext; A.snext = id => { const S = ui.setup[id], f = FILES[id]; if (S && f && S.step === 1 && f.ic !== 'zip' && !f.bug && dskFree() < dskOf(id)) return dskFull(f.n, dskOf(id)); return n0(id); }; }
+{ const l0 = load; load = (...q) => { if (G) G.tmpf = Math.min(.42, (G.tmpf || 0) + .0025); return l0(...q); }; }
+
+// ---------- Disk Cleanup ----------
+ICONS.cleanup = p => { p.r(4, 16, 24, 10, '#b8bcc4'); p.r(4, 16, 24, 1, '#fff'); p.r(4, 25, 24, 1, '#6a7078'); p.r(22, 21, 3, 2, '#3ad84a'); p.r(7, 21, 11, 1, '#7a828c'); p.line(27, 3, 16, 14, '#a86a30', 2); p.rows(10, 12, [[4, 6], [3, 8], [2, 9], [1, 9]], '#e8c060'); };
+const clnList = () => [...(G.tmpf > .001 ? [['tmp', 'Temporary files', 'Copies of web pages you\'ve looked at.', G.tmpf]] : []), ...((G.trash || []).some(t => t.k.startsWith('f:')) ? [['bin', 'Recycle Bin', 'Files you have already thrown away.', dskParts()[4][1]]] : []), ...dlHere().filter(k => G.inst[k] && dlOf(k) > .0005).map(k => ['f:' + k, FILES[k].f, `${FILES[k].n} is installed. You only need this to install it again.`, dlOf(k)])];
+APPS.cleanup = { n: 'Disk Cleanup', ic: 'cleanup', w: 440, h: 380, menus: ['File', 'Help'], render: () => { const L = clnList(), P = ui.cln = ui.cln || {}, s = L.filter(q => P[q[0]] !== 0).reduce((t, q) => t + q[3], 0); return `<p>These can go without anything breaking. <b>${gbs(dskFree())}</b> is free now.</p><div class="clnl">${L.map(([k, n, d, g]) => `<label><input type="checkbox" data-c="cln" data-x="${k}" ${P[k] === 0 ? '' : 'checked'}><span><b>${esc(n)}</b><small>${esc(d)}</small></span><i>${gbs(g)}</i></label>`).join('') || '<p class="sm">Nothing to clean up. Programs you don\'t use can still come off.</p>'}</div><p class="row">${btn(`Delete these${s ? ` (${gbs(s)})` : ''}`, 'clngo', '', { cls: 'pri', dis: !s })}${btn('Remove programs', 'app', 'addrem')}</p>`; } };
+C.cln = (k, v, e) => { (ui.cln = ui.cln || {})[k] = e.checked ? 1 : 0; };
+A.clngo = () => { const P = ui.cln || {}, L = clnList().filter(q => P[q[0]] !== 0), s = L.reduce((t, q) => t + q[3], 0); for (const [k] of L) if (k === 'tmp') G.tmpf = 0; else if (k === 'bin') G.trash = G.trash.filter(t => !t.k.startsWith('f:')); else { delete G.files[k.slice(2)]; delete REMAKE()[k.slice(2)]; } ui.cln = {}; noise(); buildIcons(); if (s) toast('Disk Cleanup', `${gbs(s)} freed.`, 'good'); };
+
+// ---------- anything can come off ----------
+const EXTRA = { digger: () => has('sf_dig'), router: () => has('dr_read'), invite: () => !!APPS.invite }, EXKEY = { digger: .9, router: 1.1, invite: .3 };
+{ const p0 = progList; progList = () => { const L = p0(); for (const p of L) if (!p.os && p.id !== 'bot' && p.id !== 'ad' && p.id !== 'home') p.mb = dskOf(p.id) * 1000; for (const k in EXTRA) if (EXTRA[k]() && !unin(k)) L.push({ id: k, n: APPS[k].n, mb: EXKEY[k], ic: APPS[k].ic }); return L.sort((a, b) => a.n.localeCompare(b.n)); }; }
+{ const g0 = goneNow; goneNow = () => [...g0(), ...Object.keys(EXTRA).filter(k => EXTRA[k]() && unin(k))]; }
+{ const r0 = removeNow; removeNow = id => { if (!EXTRA[id]) { r0(id); return buildIcons(); } (G.unin || (G.unin = {}))[id] = 1; delete G.hide[id]; if (id === 'digger' && G.sf) G.sf.h.forEach(q => { q.on = 0; }); if (id === 'router' && G.dr) G.dr.ships.forEach(s => { if (s.au) s.au.on = 0; }); if (wins[id]) closeWin(id); buildIcons(); }; }
+{ const s0 = runSetup; runSetup = id => { if (!EXTRA[id]) return s0(id); if (G.unin) delete G.unin[id]; buildIcons(); toast(`${APPS[id].n} is installed`, deskWhere(id), 'good'); snd('chime'); }; }
+Object.assign(REMASK, { digger: () => 'Your heroes stop digging. The code stays in Tinkerbox.', router: () => 'Your ships stop where they are. The code stays in Tinkerbox.', invite: () => 'Friends who already play can still come in. Install it again to invite somebody new.', rally: () => 'Your times are kept.', shard: () => 'Your hero stays on their server, for as long as there is one.', sfree: () => 'Your heroes stay on their server.', drift: () => 'Your ships stay where they are.' });
+{ const o0 = openApp; openApp = k => EXTRA[k] && unin(k) ? needApp(k) : o0(k); }
+// What a desktop icon belongs to in Add/Remove Programs.
+let progOf = k => { const p = progList().find(p => !p.os && (p.id === 'bot' ? 'puppet' : appKey(p.id)) === k); return p ? p.id : WINP[k] ? 'win' : ''; };
+A.arpk = k => { const id = progOf(k); if (id === 'win') { ui.tab.arp = 'win'; return openApp('addrem'); } if (id) askRemove(id); };
+document.head.insertAdjacentHTML('beforeend', `<style>.clnl{border:1px solid;border-color:#808080 #fff #fff #808080;background:#fff;height:210px;overflow:auto;padding:4px}.clnl label{display:flex;gap:8px;align-items:flex-start;padding:4px}.clnl span{flex:1}.clnl small{display:block;color:#555}.clnl i{font-style:normal;white-space:nowrap}.dskb{display:flex;height:16px;border:1px solid #808080;background:#fff;margin:6px 0}.dskb i{display:block}.dskl{display:grid;grid-template-columns:12px 1fr auto;gap:3px 7px;align-items:center}.dskl i{width:10px;height:10px;border:1px solid #444}</style>`);
+const DSKC = ['#0a246a', '#7a96c8', '#3a9a4a', '#e0a030', '#3ab0b8', '#c0504a', '#9a70b8'];
+const dskCard = () => { const P = dskParts(), c = dskCap(), u = dskUsed(); return `<h3>Drives</h3><div class="card"><div class="row">${icon('computer', 16)}<b>Local disk (C:)</b><span class="sp"></span><span class="num"><b class="${c - u < .5 ? 'bad' : ''}">${gbs(Math.max(0, c - u))} free</b> of ${c.toFixed(1)} GB</span></div><div class="dskb">${P.map((p, i) => `<i style="width:${(p[1] / c * 100).toFixed(2)}%;background:${DSKC[i]}"></i>`).join('')}</div><div class="dskl">${P.map((p, i) => p[1] > .0005 ? `<i style="background:${DSKC[i]}"></i><span>${p[0]}</span><span>${gbs(p[1])}</span>` : '').join('')}</div></div><p class="row">${btn(icon('cleanup', 16) + ' Disk Cleanup', 'app', 'cleanup')}${btn(icon('downs', 16) + ' My Downloads', 'app', 'downs')}${btn(icon('addrem', 16) + ' Add or remove programs', 'app', 'addrem')}</p>`; };

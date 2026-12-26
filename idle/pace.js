@@ -1,0 +1,11 @@
+// Idle Hands - how fast time goes by: 1x, 2x, 4x and 8x on the taskbar. Alone it's yours. In a shared world the host keeps it, and everybody has to agree to go faster.
+const PACES = [1, 2, 4, 8]; let pcWant = 1;
+const pcMp = () => typeof MP !== 'undefined' && !!MP.id, pcFight = () => !!G && G.accs.some(a => a.online && !a.bot.on && a.combat > 0 && !(a.dead > 0)), pcNow = () => pcMp() ? MP.spd || 1 : pcWant;
+function pcSet(n) { if (!PACES.includes(n)) return; if (!pcMp()) { pcWant = n; if (G) G.speed = pcFight() ? 1 : n; } else if (n !== (MP.spd || 1)) { MP.pc = n; if (n > (MP.spd || 1) && mpOthers().some(p => p.on)) toast('Asking the others', 'Time only runs faster when everybody agrees.'); } shell(); }
+A.pace = x => { pcSet(+x); beep(500 + 90 * PACES.indexOf(+x), .05, 'triangle', .07); };
+{ const a0 = advance; advance = now => { if (G && !pcMp()) G.speed = pcFight() ? 1 : pcWant; a0(now); }; }
+{ const s0 = shell; shell = () => { s0(); const t = $('#tray'); let e = $('#pace'); if (!e) { e = document.createElement('div'); e.id = 'pace'; e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'How fast time goes by'); (document.getElementById('spk') || t).before(e); }
+  const n = pcNow(), slow = n > 1 && (pcMp() ? MP.hold : pcFight()); patchHtml(null, e, PACES.map(k => `<button data-a="pace" data-x="${k}" class="${k === n ? slow ? 'on hold' : 'on' : ''}" aria-pressed="${k === n}" title="${k === 1 ? 'Normal speed. A day takes about half an hour' : `${k} times as fast${k === n && slow ? '. Back to normal while somebody is fighting' : ''}`}">${k}x</button>`).join('')); }; }
+// Anything that needs a decision puts the clock back to normal, so it can't fly past.
+{ const STOP = { strike: 1, livepatch: 1, warned: 1, suspended: 1, banned: 1, hacked: 1, lapsed: 1, down: 1 }; listeners.push((t, d) => { if (ui.skip || pcNow() === 1) return; if (STOP[t] || (t === 'shut' && d.mins <= 20) || (t === 'rent' && !d.ok)) pcSet(1); }); }
+document.head.insertAdjacentHTML('beforeend', '<style>#pace{display:flex;gap:2px;align-items:center;flex:none}#pace button{min-width:26px;height:22px;padding:0 4px;font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}#pace button.on{border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#ffe9a8;color:#000}#pace button.hold{background:#e8d0c0}</style>');

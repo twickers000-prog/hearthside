@@ -1,0 +1,32 @@
+// Idle Hands - playing alone, when the game comes from alone.js: which game to go on with, and where it is saved.
+const SOLO = { id: 0, tok: '', busy: false, again: false, okAt: 0, stop: '' };
+const soPost = (f, o) => fetch('/s/' + f, { method: 'POST', headers: { 'X-Solo': '1' }, body: JSON.stringify(o || {}) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.err || 'error'), { s: r.status }); return j; });
+document.title = 'Idle Hands - singleplayer';
+const soloFirst = boot; boot = () => soDoor();
+const soDay = s => new Date(Date.UTC(2004, 9, 14 + (s.off || 0) + Math.floor(s.t / DAY))).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }), soWho = s => s.who.length ? s.who.map(w => `${esc(w[0])} ${w[1]}`).join(', ') : 'No character yet';
+async function soDoor(err, L, bring) {
+  const f = $('#fade'); f.hidden = false; if (!L) try { L = await soPost('list'); } catch (e) { err = 'The game isn\'t answering. Close this window and press Play again.'; }
+  const G1 = L ? L.games : [], W = L ? L.world : [], card = (s, k, h) => `<button class="drwho" data-w="${k}:${s.id}"><i>${esc((s.name || (s.who && s.who[0] || ['?'])[0]).slice(0, 1).toUpperCase())}</i><b>${h}</b><span>${s.bad ? 'This one can\'t be read' : `${soDay(s)}, ${usd(s.usd)} in the bank`}</span></button>`;
+  f.innerHTML = `<div class="dr drc"><img class="drcov" src="cover.jpg" alt="Idle Hands"><div class="drp mpd">${err ? `<p class="bad">${esc(err)}</p>` : ''}${!L ? '' : bring ? `<p>Whose game do you want to copy? The one in the shared world stays the way it is.</p><div class="drl2">${W.map(s => card(s, 'bring', `${esc(s.name)}: ${soWho(s)}`)).join('')}</div><p class="drn2"><button data-w="back">Back</button></p>`
+    : `<p>${G1.length ? 'Which game do you want to go on with?' : 'The year is 2004. You have an old computer, a cheap room, and an idea that\'s against the rules.'}</p>${G1.length ? `<div class="drl2">${G1.map(s => `<div class="sorow">${card(s, 'load', s.bad ? 'Game ' + s.id : soWho(s))}<button class="sox" data-w="drop:${s.id}" title="Put this game away" aria-label="Put this game away">x</button></div>`).join('')}</div>` : ''}<p class="drn2"><button data-w="new" class="pri">New game</button>${W.length ? ' <button data-w="pick">Copy a game from the shared world</button>' : ''}</p>`}</div></div>`;
+  f.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; audio(); const [k, x] = b.dataset.w.split(':'); if (k === 'pick') return soDoor('', L, 1); if (k === 'back') return soDoor('', L); if (k === 'drop') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Put it away?'; return; } return soPost('drop', { id: +x }).then(j => { delete localStorage['ih_s_' + x]; soDoor('', j); }, q => soDoor(q.message)); } soEnter(k, +x); };
+}
+async function soEnter(k, x) {
+  let j; try { j = await soPost(k, { id: x }); } catch (e) { return soDoor(e.message); } const f = $('#fade'); f.onclick = null; Object.assign(SOLO, { id: j.id, tok: j.tok, okAt: performance.now() });
+  // The browser keeps a copy too. Take it only when it is a newer one of the very same game.
+  let sv = j.save, loc = null; try { loc = JSON.parse(localStorage['ih_s_' + j.id] || 'null'); } catch (e) { /* no copy here */ } if (k === 'load' && loc && loc.solo && sv.solo && loc.solo.key === sv.solo.key && loc.solo.n > sv.solo.n) sv = loc;
+  if (sv) localStorage.ih_save = JSON.stringify(sv); else localStorage.removeItem('ih_save'); soloFirst(); localStorage.removeItem('ih_save'); if (!G.solo || k !== 'load') G.solo = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), n: 0 }; save();
+}
+save = q => {
+  if (!G || !G.solo || !SOLO.id || SOLO.stop) return; try { wbKeep(); G.solo.n++; const s = JSON.stringify(G); try { localStorage['ih_s_' + SOLO.id] = s; } catch (e) { /* full: the file has it */ } if (SOLO.busy) { SOLO.again = true; return; } SOLO.busy = true;
+    fetch('/s/save', { method: 'POST', headers: { 'X-Solo': '1' }, body: `{"id":${SOLO.id},"tok":"${SOLO.tok}","g":${s}}` }).then(async r => { if (r.ok) { SOLO.okAt = performance.now(); soLost(''); if (q) toast('Game saved'); } else if (r.status === 409) { const id = SOLO.id; try { const L = await soPost('list'); if (L.games.some(g => g.id === id) && !SOLO.re) { SOLO.re = 1; SOLO.stop = 'x'; soLost('This game was opened in another window. Close this one.'); } } catch (e) { /* next time */ } } }).catch(() => soLost('Your game can\'t be saved right now. Close this window and press Play again. Nothing is lost.')).finally(() => { SOLO.busy = false; if (SOLO.again) { SOLO.again = false; save(); } }); } catch (e) { SOLO.busy = false; console.error(e); }
+};
+function soLost(t) { let e = $('#mplost'); if (!t) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'mplost'; document.body.append(e); } if (e.textContent !== t) e.textContent = t; }
+// Starting over puts the old game away and opens the list of games again.
+A.wipe2 = () => { ui.wipe = 0; const id = SOLO.id; SOLO.stop = 'again'; soPost('drop', { id }).then(() => { localStorage.removeItem('ih_s_' + id); G = null; location.reload(); }, () => { SOLO.stop = ''; toast('Couldn\'t start over', 'Your game is still here.', 'bad'); }); };
+A.import = () => { try { const o = scrub(JSON.parse(decodeURIComponent(escape(atob($('#sv').value.trim()))))); if (!Array.isArray(o.accs)) throw 0; delete o.mp; o.solo = G.solo; G = o; SOLO.stop = ''; save(); setTimeout(() => { SOLO.stop = 'again'; location.reload(); }, 900); } catch (e) { toast('Import failed', 'That doesn\'t look like a saved game.', 'bad'); } return 1; };
+{ const r0 = APPS.cpsave.render; APPS.cpsave.render = () => r0().replace('in this browser', 'on this PC').replace('Your current game is deleted.', 'This game is put away, not deleted.'); }
+// Problem reports go into the folder too, where the launcher finds them.
+let bugSent = ''; function bugSend() { const s = localStorage.ih_bugs || '[]'; if (!SOLO.id || SOLO.stop || s === bugSent || s === '[]') return; fetch('/s/bugs', { method: 'POST', headers: { 'X-Solo': '1' }, body: `{"id":${SOLO.id},"tok":"${SOLO.tok}","L":${s}}` }).then(r => { if (r.ok) bugSent = s; }).catch(() => 0); }
+setInterval(bugSend, 5000);
+document.head.insertAdjacentHTML('beforeend', '<style>.sorow{display:flex;gap:4px;align-items:stretch}.sorow .drwho{flex:1}.sox{opacity:.7}.sox:hover{opacity:1}</style>');

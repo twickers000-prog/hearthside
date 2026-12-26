@@ -1,0 +1,27 @@
+// Der Fremde am Main - who lives here. n: name, r: what they do, look: how they dress, f: woman, pi: pitch of voice, vi: which voice.
+const PEOPLE = {
+  du: { n: 'Du', r: ['', 'you'] },
+  veit: { n: 'Veit', r: ['Fährmann', 'ferryman'], pi: .8, look: { o: 'vest', c: '#3f6a7a', d: '#c8b48a', h: 'short', k: '#8c8c94', hat: 'cap', b: 'full', s: '#c98a58', w: 1 } },
+  bauer: { n: 'Hannes', r: ['Winzer', 'vintner'], pi: 1.05, look: { o: 'tunic', c: '#8a6a48', h: 'short', k: '#7a4a26', hat: 'straw', b: 'stub', s: '#e0a470' } },
+  kunz: { n: 'Kunz', r: ['Torwächter', 'gate guard'], pi: .72, look: { o: 'plate', m: 1, c: '#a8443a', d: '#d8ccb0', h: 'short', k: '#4a3022', hat: 'helm', b: 'mous', s: '#e0a470', w: 1 } },
+  else_: { n: 'Else', r: ['Bäckerin', 'baker'], f: 1, pi: 1.12, look: { o: 'apron', c: '#a8443a', d: '#e6dcc8', h: 'bun', k: '#a8642c', hat: 'scarf', b: '', s: '#f2c69c' } },
+  gundel: { n: 'Gundel', r: ['Wirtin', 'innkeeper'], f: 1, pi: .92, vi: 1, look: { o: 'apron', c: '#3f7a52', d: '#e6dcc8', h: 'braids', k: '#d8a448', hat: '', b: '', s: '#f2c69c', w: 1 } },
+  endres: { n: 'Meister Endres', r: ['Schmied', 'blacksmith'], pi: .62, k: 1.05, look: { o: 'smith', c: '#6a4a34', d: '#4a3a34', h: 'bald', k: '#4a3022', hat: '', b: 'full', s: '#c98a58', w: 1 } },
+  tilman: { n: 'Tilman', r: ['Schreiber', 'scribe'], pi: 1.25, look: { o: 'robe', c: '#4a6cae', d: '#d8ccb0', h: 'fringe', k: '#2c2226', hat: '', b: '', s: '#f2c69c' } },
+  barbel: { n: 'Meisterin Barbel', r: ['Küferin', 'cooper'], f: 1, pi: .85, look: { o: 'vest', c: '#6f8f3e', d: '#c8b48a', h: 'tail', k: '#a83c22', hat: 'band', b: '', s: '#e0a470', w: 1 } },
+  lorenz: { n: 'Lorenz', r: ['Waffenknecht', 'man-at-arms'], pi: .95, look: { o: 'leather', m: 1, c: '#4a6cae', d: '#d8ccb0', h: 'swept', k: '#d8a448', hat: '', b: 'stub', s: '#f2c69c' } },
+  pfarrer: { n: 'Pfarrer Gangolf', r: ['Pfarrer', 'priest'], pi: .88, look: { o: 'robe', c: '#3a3440', d: '#d8ccb0', h: 'bald', k: '#dcdce0', hat: '', b: '', s: '#e0a470' } },
+  lena: { n: 'Lena', r: ['Kind', 'child'], f: 1, pi: 1.6, look: { kid: 1, o: 'dress', c: '#c8a03c', d: '#a8443a', h: 'braids', k: '#a8642c', hat: '', b: '', s: '#f2c69c' } },
+  jobst: { n: 'Jobst', r: ['Händler', 'merchant'], pi: 1.1, look: { o: 'coat', c: '#94507e', d: '#c8a03c', h: 'curls', k: '#2c2226', hat: 'feather', b: 'mous', s: '#a56a40', w: 1 } },
+  walburga: { n: 'Walburga', r: ['Kräuterfrau', 'herb woman'], f: 1, pi: .72, vi: 1, look: { o: 'cloak', c: '#3f7a52', d: '#8a6a48', h: 'long', k: '#dcdce0', hat: 'hood', b: '', s: '#e0a470' } },
+  raeuber: { n: 'Räuber', r: ['Räuber', 'robber'], pi: .7, look: { o: 'leather', m: 1, c: '#5c6470', d: '#3a3440', h: 'short', k: '#2c2226', hat: 'hood', b: 'full', s: '#e0a470' } },
+  wache: { n: 'Hauptmann Ritter', r: ['Hauptmann der Wache', 'captain of the guard'], pi: .66, look: { o: 'plate', m: 2, c: '#c8a03c', d: '#a8443a', h: 'short', k: '#8c8c94', hat: 'helm', b: 'full', s: '#e0a470', w: 1 } },
+  anselm: { n: 'Bruder Anselm', r: ['Mönch und Bibliothekar', 'monk and librarian'], pi: .9, look: { o: 'robe', c: '#6a4a34', d: '#c8b48a', h: 'bald', k: '#8c8c94', hat: '', b: 'long', s: '#e0a470' } },
+  richmut: { n: 'Meisterin Richmut', r: ['Waffenschmiedin', 'weaponsmith'], f: 1, pi: .8, look: { o: 'smith', c: '#5c6470', d: '#4a3a34', h: 'tail', k: '#2c2226', hat: 'band', b: '', s: '#a56a40', w: 1 } },
+  kilian: { n: 'Kilian', r: ['Kellermeister', 'cellar master'], pi: .78, look: { o: 'apron', c: '#94507e', d: '#c8b48a', h: 'curls', k: '#a83c22', hat: '', b: 'full', s: '#f2c69c', w: 1 } },
+  ursel: { n: 'Ursel', r: ['Wirtin', 'innkeeper'], f: 1, pi: 1.05, look: { o: 'dress', c: '#4a6cae', d: '#e6dcc8', h: 'bun', k: '#4a3022', hat: '', b: '', s: '#e0a470' } },
+  marktfrau: { n: 'Grete', r: ['Marktfrau', 'market woman'], f: 1, pi: 1.0, vi: 1, look: { o: 'apron', c: '#c8743a', d: '#e6dcc8', h: 'bob', k: '#8c8c94', hat: 'scarf', b: '', s: '#e0a470', w: 1 } },
+  kunde1: { n: 'Kundin', r: ['Kundin', 'customer'], f: 1, pi: 1.1, look: { o: 'dress', c: '#94507e', h: 'bun', k: '#7a4a26', hat: 'scarf', b: '', s: '#f2c69c' } }, kunde2: { n: 'Kunde', r: ['Kunde', 'customer'], pi: .9, look: { o: 'coat', c: '#3f8088', h: 'short', k: '#2c2226', hat: 'cap', b: 'full', s: '#e0a470' } },
+  kunde3: { n: 'Kundin', r: ['Kundin', 'customer'], f: 1, pi: .85, vi: 1, look: { o: 'cloak', c: '#6a56a0', h: 'long', k: '#dcdce0', hat: '', b: '', s: '#f2c69c' } }, kunde4: { n: 'Kunde', r: ['Kunde', 'customer'], pi: 1.2, look: { o: 'tunic', c: '#6f8f3e', h: 'curls', k: '#a83c22', hat: '', b: '', s: '#f2c69c' } },
+};
+const LOOKS = [{ o: 'tunic', c: '#6a7a8a', h: 'short', k: '#4a3022', hat: '', b: '', s: '#e0a470' }, { o: 'tunic', c: '#8a5a6a', h: 'tail', k: '#2c2226', hat: '', b: '', s: '#f2c69c' }, { o: 'vest', c: '#5c6a48', h: 'curls', k: '#2c2226', hat: '', b: 'stub', s: '#7c4a2c' }, { o: 'dress', c: '#4a6a7a', h: 'long', k: '#a8642c', hat: '', b: '', s: '#f2c69c' }, { o: 'tunic', c: '#8a6a48', h: 'braids', k: '#2c2226', hat: '', b: '', s: '#a56a40' }, { o: 'vest', c: '#7a4a4a', h: 'swept', k: '#d8a448', hat: '', b: 'full', s: '#f2c69c' }];

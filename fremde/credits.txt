@@ -1,0 +1,39 @@
+Der Fremde am Main - credits
+
+How to play: open index.html in a browser. Nothing to install.
+
+Pixel art
+- Pixel Crawler (free pack) by Anokolisa: the base body of every character, plants, some buildings and props
+- Kyrise's Free 16x16 RPG Icon Pack by Kyrise, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); icons cut out and rescaled
+- Dusk Icons
+- 16x16 Assorted RPG Icons
+- Basic Asset Pack
+- Minifolks
+- The Fan-tasy Tileset (free)
+- Pixel Gnome crop and fishing sample packs
+- Item and skill icons, window frames, houses, trees and the title picture: generated with Google Gemini, then cut and reduced for the game
+- Characters' clothes, hair, hats and weapons, the map, the wolf (js/wolf.js), the owl and the duck (js/geschichten.js): drawn in code for this game
+
+Engine parts, sounds and music: from Idle Hands.
+
+The map uses real coordinates for coast, rivers, towns, castles and monasteries. Its border is today's Germany, not the border of 1400.
+
+LEGENDS
+The twenty-one legends in the game are retold in our own words. The book of legends in the game (key J, Sagenbuch) says for each what the game changed.
+- Ludwig Bechstein, Deutsches Sagenbuch, 1853 (public domain): Wild Hunt at the Bilseichen, Schenkenturm at Zell, mass of the dead at Karlstadt, crucifix of the Neumünster, Eppelein, the Kätterle of Kitzingen, the nixies of Theilheim, the ring and the lost castle.
+  https://projekt-gutenberg.org/authors/ludwig-bechstein/books/deutsches-sagenbuch/
+- The seven long stories, same book: the notch in the boat (no. 802), the innkeeper of the Goose (806), the builder of Stift Haug (808), the merry high court (810), the well without a bottom (813), the owl that lays gold (814), the woman who died twice (818). Dialogue, choices and most endings are invented for the game.
+- Alexander Schöppner, Sagenbuch der Bayerischen Lande, 1852-53 (public domain): the four legends in and around Ochsenfurt.
+- Town legend of Kitzingen (Hadeloga's veil): city of Kitzingen, www.stadt-kitzingen.de
+- King Pippin in the Schwanberg: German Wikipedia, "Schwanberg"
+
+STORYBOOK AND CASES
+- The four longer tales are retold in our own words: "The three brothers" and "The farmer and the devil" after the Brothers Grimm, "The master builder and the devil" after the legend of the Stone Bridge in Regensburg, "Walther and the birds" after a legend from Würzburg, with a new ending.
+- The three cases (the silver chalice, the will, the buried pay) are invented for this game.
+
+FURNITURE
+All rooms use one set of furniture, walls and floors drawn for this game in js/stuben.js.
+
+TOWNS AND CHAPTERS
+The town hall seal, the three leaves, the grain boat and the talk on the bridge are invented. Background: the quarrel between the citizens of Würzburg and Bishop Gerhard von Schwarzburg in the 1390s, which ended in the battle of Bergtheim in January 1400.
+Garden beds, crane, tubs, pillory, washing lines, stone faces and scaffolding: drawn in code for this game (js/stadt.js). The two views from the towers were generated with Google Gemini.

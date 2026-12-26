@@ -1,0 +1,96 @@
+v0.36 | Dec 25, 2026 | New swords
+- All thirty named swords have new pictures, and the legendary ones burn, freeze, drip or spark a little.
+- From now on, updates reach everybody who has Hearthside, through the Update button.
+
+v0.35 | Dec 25, 2026 | Play alone or together, and time slows down
+- Singleplayer: a world of your own, only on your PC, with as many as twelve games side by side. You can copy your character over from the shared world, and the shared one stays as it is.
+- Multiplayer is the shared world, as before. Friends join with a link, straight from the launcher.
+- Time goes by much more slowly. A day takes about half an hour now, so bots get to work for a while before the next patch or bill.
+- Speed buttons on the taskbar: 1x, 2x, 4x and 8x. They go back to 1x by themselves when something needs you, and fights by hand always run at normal speed.
+- In a shared world everybody online has to agree before time speeds up. Anybody can put it back.
+- A new look for the launcher picture, the start page and the icon: the game's own box on the shelf, with the other games next to it.
+- Problem reports from singleplayer reach the people who make the game.
+
+v0.34 | Dec 25, 2026 | The last chapter
+- The game has real endings now: four of them, in painted scenes like the ones at the start, with music, what became of everybody, and credits.
+- Vance sells you his business in five parts. Dee starts a jar to save Everdusk. Oriel has a test: four players, and one of them isn't a person. They write to you one at a time, late in the game.
+- People who play honestly have an ending of their own.
+- An ending doesn't close your game. Afterwards it's the evening before, and the other endings are still open.
+- Look at the endings you have seen again in Control Panel, under Saved Game.
+- Fixed: missing rent three times counted as the end of the story, and after that birthdays and some family messages never came. Old saves are repaired.
+
+v0.33 | Dec 25, 2026 | A new look, and honest numbers
+- This is version 0.33. 1.0 waits until the game feels ready to be released.
+- A new icon and logo for the game, without the hand.
+
+v0.32 | Dec 25, 2026 | Your name on it
+- A new game opens with a short story: the job you lost, the rent on the floor, and a game everybody plays.
+- Tell the computer your name, your birthday and a few favorite things. Family and friends use them. You can change them in Control Panel, under Owner.
+- Tinkerbox 3: put a bot together on a workbench, then watch it try the job in a small test field.
+- Make small programs of your own in Tinkerbox, like a pop-up stopper, a rent reminder or a desktop pet. Some of them sell.
+- Lanternlight, the fan site, has a Bot Watch board. Read what honest players notice about bots, and learn new modules from it.
+- Late in the game somebody may tell you about Undertow, a quieter market with bigger gold contracts. Not every buyer there pays.
+- Less on the desktop. The rest is in the Start menu, with the games in a group of their own. Right-click anything there to put it back on the desktop.
+
+v0.31 | Dec 25, 2026 | Pinball, music and the bad part of the internet
+- Harbor Lights, a pinball table, comes with the PC. It's in Start under Accessories. Ray has the high score.
+- Winnow is a proper music player: an equalizer, shuffle, seven skins and five kinds of visuals.
+- GullNet has a music tab with eight files to download. Six are songs. Two are not what they say.
+- Every scam site has a page of its own now, and the pop-ups try harder.
+- CoinMule, First Plains, Lanternlight and GullNet have real headers.
+- 16 new odd jobs on the Corkboard, better junk mail, and more to talk about on Tidewire without the repeats.
+- With the Profit module, your bot's crew page shows what everybody earned over the last week.
+- Fixed: Report a problem opened empty from the Start menu, and mail folder names broke in two.
+
+v0.30 | Dec 25, 2026 | Room four, and a better messenger
+- A picture of your room behind the first page, where you choose who is playing.
+- A new logo, and a new picture for the window and the taskbar.
+- 19 new quests: a lodger who never comes down, cups in the snow, and what became of Finn's assistant. Most are for levels 18 to 21 and 30 to 40.
+- Murmur shows everybody's picture, and you choose your own. Friends are sorted by who is there.
+- Minefield has three sizes, a clock, best times, and the first click is always safe.
+- Porchlight is a proper front page with news that changes, weather and a question of the day.
+- The Lanternlight forum has four sections, 12 new topics and a guide for every class. Code Cavern got tidied up.
+
+v0.29 | Dec 24, 2026 | Fights worth playing
+- Monsters have habits of their own: some lunge, some call for help, some take turns casting.
+- Fighting by hand is tougher and pays better. Bots earn what they did before.
+- The quest log opens on a quest you can do now, and sorts the rest by where you are.
+- You get a reminder when you have talent points to spend.
+
+v0.28 | Dec 24, 2026 | Spellbook, Shardfall and guild drama
+- Every spell says what it does, how much, how often and what it costs. New icons show the same at a glance.
+- The continent has a natural coast with bays, capes and islands.
+- Shardfall has five places, levels, 13 jobs, bosses and a shop.
+- LowTide has a section for each game, and the threads follow what really happens.
+- Rival guilds First Light and The Unpaid argue by the fountain. They remember whose side you took.
+
+v0.27 | Dec 24, 2026 | A name on the forum
+- LowTide has a reputation. Real answers earn trust, spamming replies loses it.
+- Trusted people can release more, the dirty stuff included.
+- Food gives buffs. You eat what you choose from your bags.
+
+v0.26 | Dec 24, 2026 | Out of the way
+- Lamplighter Osk, Ladle and a few others no longer stand behind stalls or in the road.
+
+v0.25 | Dec 24, 2026 | Tinkerbox 2.0
+- Build your own programs, give them a look and a version, and sell them on The Shelf.
+- Everdusk patches come in sizes. Only big ones break your bots.
+- Any icon can be taken off the desktop.
+
+v0.24 | Dec 24, 2026 | A bigger continent
+- Larger zones with cliffs, mountains and rivers.
+- Silver and copper, a real bank, new talent trees and boss moves.
+- Hard drive space, forum search and Game Masters.
+
+v0.23 | Dec 24, 2026 | New lands
+- Four more lands and four five-player dungeons.
+- Rings, bag slots, worn gear and the Lantern Fair.
+
+v0.22 | Dec 24, 2026 | Day and night
+- Caves to explore, beds to sleep in, mounts, and monsters that come out after dark.
+
+v0.12 | Dec 23, 2026 | Playing together
+- One shared world for the whole family, each with their own computer and characters.
+
+v0.2 | Dec 23, 2026 | The first desktop
+- October 2004, a new game called Everdusk, and rent to pay.
